@@ -1,9 +1,11 @@
 
 <?php
-require_once __DIR__ . "/class/database.php";
-require_once __DIR__ . "/class/form.php";
 
 session_start();
+
+require_once __DIR__ . "/class/database.php";
+require_once __DIR__ . "/class/form.php";
+require_once __DIR__ . "/class/Auth.php";
 
 $path = $_SERVER["PATH_INFO"] ?? "/artikel/index";
 
@@ -14,13 +16,29 @@ $segments = array_values(
 $module = $segments[0] ?? "artikel";
 $page = $segments[1] ?? "index";
 
+$routeKey = $module . "/" . $page;
+
 $routes = [
     "artikel/index" => __DIR__ . "/module/artikel/index.php",
     "artikel/tambah" => __DIR__ . "/module/artikel/tambah.php",
-    "artikel/ubah" => __DIR__ . "/module/artikel/ubah.php"
+    "artikel/ubah" => __DIR__ . "/module/artikel/ubah.php",
+
+    "auth/register" => __DIR__ . "/module/auth/register.php",
+    "auth/login" => __DIR__ . "/module/auth/login.php",
+    "auth/logout" => __DIR__ . "/module/auth/logout.php",
+
+    "dashboard/index" => __DIR__ . "/module/dashboard/index.php"
 ];
 
-$routeKey = $module . "/" . $page;
+$protectedRoutes = [
+    "dashboard/index",
+    "artikel/tambah",
+    "artikel/ubah"
+];
+
+if (in_array($routeKey, $protectedRoutes, true)) {
+    Auth::requireLogin();
+}
 
 include __DIR__ . "/template/header.php";
 
@@ -32,4 +50,5 @@ if (isset($routes[$routeKey])) {
 }
 
 include __DIR__ . "/template/footer.php";
+
 ?>

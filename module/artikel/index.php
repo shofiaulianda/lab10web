@@ -17,8 +17,8 @@
         foreach ($_SESSION["artikel"] as $id => $artikel) {
             echo "<tr>";
             echo "<td>" . $no++ . "</td>";
-            echo "<td>" . htmlspecialchars($artikel["judul"]) . "</td>";
-            echo '<td><a href="index.php?module=artikel&page=ubah&id=' . $id . '">Ubah</a></td>';
+            echo "<td>" . htmlspecialchars($artikel["judul"], ENT_QUOTES, "UTF-8") . "</td>";
+            echo '<td><a href="/lab10_php_oop/artikel/ubah?id=' . urlencode((string) $id) . '">Ubah</a></td>';
             echo "</tr>";
         }
     }
@@ -27,4 +27,4 @@
 
 <br>
 
-<a href="index.php?module=artikel&page=tambah">Tambah Artikel</a>
+<a href="/lab10_php_oop/artikel/tambah">Tambah Artikel</a>

@@ -1,11 +1,13 @@
+
 <?php
+
 class Database
 {
     protected $conn;
 
     public function __construct()
     {
-        require __DIR__ . '/../config.php';
+        $config = require __DIR__ . '/../config.php';
 
         $this->conn = new mysqli(
             $config["host"],
@@ -15,44 +17,46 @@ class Database
         );
 
         if ($this->conn->connect_error) {
-            error_log($this->conn->connect_error);
-            throw new RuntimeException("Koneksi database gagal.");
+            die("Koneksi database gagal: " . $this->conn->connect_error);
         }
 
         $this->conn->set_charset("utf8mb4");
     }
 
-    public function query($sql)
-    {
-        return $this->conn->query($sql);
-    }
-
-    public function getAllUsers()
-    {
-        $result = $this->conn->query("SELECT id, nama, email FROM users");
-        return $result->fetch_all(MYSQLI_ASSOC);
-    }
-
-    public function insertUser($nama, $email)
+    public function findUserByEmail($email)
     {
         $stmt = $this->conn->prepare(
-            "INSERT INTO users (nama, email) VALUES (?, ?)"
+            "SELECT id, nama, email, password_hash, role
+             FROM users
+             WHERE email = ?
+             LIMIT 1"
         );
 
-        $stmt->bind_param("ss", $nama, $email);
-        return $stmt->execute();
+        $stmt->bind_param("s", $email);
+        $stmt->execute();
+
+        $result = $stmt->get_result();
+
+        return $result->fetch_assoc() ?: null;
     }
 
-    public function deleteUser($id)
+    public function registerUser($nama, $email, $passwordHash)
     {
-        $stmt = $this->conn->prepare("DELETE FROM users WHERE id = ?");
-        $stmt->bind_param("i", $id);
-        return $stmt->execute();
-    }
+        $role = "user";
 
-    public function close()
-    {
-        $this->conn->close();
+        $stmt = $this->conn->prepare(
+            "INSERT INTO users (nama, email, password_hash, role)
+             VALUES (?, ?, ?, ?)"
+        );
+
+        $stmt->bind_param(
+            "ssss",
+            $nama,
+            $email,
+            $passwordHash,
+            $role
+        );
+
+        return $stmt->execute();
     }
 }
-?>
